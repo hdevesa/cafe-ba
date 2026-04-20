@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>cafés · BA</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400;1,600&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F7F2E9; --paper:#FFFCF5; --ink:#1C1008;
+  --coffee:#5C3317; --espresso:#3A1F0A; --latte:#C49A6C;
+  --cream:#EDE0C8; --steam:#A08060; --border:#D9CBAF;
+  --new:#2A5E3F;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',sans-serif;background:#000}
+#app{display:flex;flex-direction:column;height:100%;width:100%;max-width:480px;margin:0 auto;background:var(--paper);position:relative;overflow:hidden;}
+
+/* HEADER */
+#hdr{background:var(--espresso);padding:14px 18px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:20;}
+.logo{font-family:'Playfair Display',serif;font-style:italic;font-size:22px;color:var(--cream)}
+.logo small{display:block;font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:9px;color:var(--latte);letter-spacing:.14em;text-transform:uppercase;margin-top:1px}
+.hdr-actions{display:flex;gap:8px}
+.hdr-btn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--cream);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hdr-btn:active{background:rgba(255,255,255,.25)}
+
+/* SCREENS */
+#screens{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transform:translateX(16px);transition:opacity .22s ease,transform .22s ease;}
+.screen.active{opacity:1;pointer-events:all;transform:translateX(0)}
+
+/* BOTTOM NAV */
+#bnav{display:flex;background:var(--espresso);border-top:1px solid rgba(255,255,255,.08);flex-shrink:0;z-index:20;}
+.bn{flex:1;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.bn:active{background:rgba(255,255,255,.05)}
+.bn-icon{font-size:18px;line-height:1}
+.bn-lbl{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.05em;text-transform:uppercase;color:var(--latte)}
+.bn.on .bn-lbl{color:var(--cream)}
+
+/* MAP */
+#map-wrap{flex:0 0 42%;min-height:0;position:relative}
+#map{width:100%;height:100%}
+
+/* STRIP */
+#strip{display:flex;gap:8px;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;scrollbar-width:none;}
+#strip::-webkit-scrollbar{display:none}
+.ztab{flex-shrink:0;padding:5px 14px;border-radius:20px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;border:1.5px solid var(--border);background:var(--cream);color:var(--steam);cursor:pointer;white-space:nowrap;}
+.ztab.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
+.ztab.add{border-style:dashed;color:var(--latte)}
+
+/* LIST */
+#cafe-panel{flex:1;overflow-y:auto;background:var(--paper)}
+.shdr{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--latte);padding:12px 16px 6px;background:var(--paper);display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:2;}
+.scnt{background:var(--cream);border-radius:10px;padding:1px 6px;font-size:9px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;animation:fu .3s ease both;}
+.crow:active{background:var(--cream)}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.cdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.cinfo{flex:1;min-width:0}
+.cname{font-family:'Playfair Display',serif;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmeta{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--steam);margin-top:2px}
+.cbadge{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:10px;flex-shrink:0;white-space:nowrap;color:#fff}
+.empty{text-align:center;padding:40px 24px;color:var(--steam)}
+.empty .ei{font-size:36px;margin-bottom:10px}
+.empty p{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.7}
+
+/* DETAIL */
+#det-hdr{background:var(--espresso);padding:14px 18px 20px;flex-shrink:0}
+#det-back{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--latte);cursor:pointer;margin-bottom:8px}
+#det-back:active{opacity:.7}
+#det-name{font-family:'Playfair Display',serif;font-style:italic;font-size:26px;color:var(--cream);line-height:1.1}
+#det-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--latte);margin-top:5px}
+#det-chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.dchip{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.12);color:var(--cream)}
+.dchip-new{background:var(--new)}
+#det-body{flex:1;overflow-y:auto;padding:20px 18px 80px;display:flex;flex-direction:column;gap:20px}
+.dsec-title{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--latte);margin-bottom:10px}
+.sbtns{display:flex;gap:8px}
+.sbtn{flex:1;padding:9px 4px;border-radius:10px;border:1.5px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:9px;text-align:center;background:var(--cream);color:var(--steam);cursor:pointer;transition:all .15s}
+.sbtn:active{transform:scale(.97)}
+.sbtn.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
+.sbtn[data-s="favorita"].on{background:var(--espresso);border-color:var(--espresso)}
+.cups{display:flex;gap:8px}
+.cup{font-size:26px;cursor:pointer;opacity:.2;transition:opacity .15s;line-height:1}
+.cup.on{opacity:1}
+.cup:active{transform:scale(1.2)}
+textarea{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--ink);resize:none;min-height:80px;outline:none}
+textarea:focus{border-color:var(--latte)}
+.mapslink{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;border-radius:12px;padding:13px;font-family:'IBM Plex Mono',monospace;font-size:11px;text-decoration:none}
+.mapslink:active{opacity:.8}
+.rmbtn{background:none;border:1.5px dashed var(--border);border-radius:12px;padding:11px;width:100%;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--steam);cursor:pointer}
+
+/* ADD ZONE */
+#az-bar{background:var(--espresso);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#az-cancel{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--latte);cursor:pointer}
+#az-title{font-family:'Playfair Display',serif;font-style:italic;font-size:17px;color:var(--cream)}
+#az-mapwrap{position:relative;height:220px;flex-shrink:0}
+#az-map{width:100%;height:100%;background:var(--cream)}
+#crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1000;display:flex;align-items:center;justify-content:center}
+.ch-ring{width:72px;height:72px;border-radius:50%;border:2px dashed var(--coffee);background:rgba(92,51,23,.1);display:flex;align-items:center;justify-content:center;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.7}}
+.ch-dot{width:10px;height:10px;border-radius:50%;background:var(--coffee);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#map-hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(28,16,8,.75);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:4px 12px;border-radius:12px;white-space:nowrap;z-index:1000;pointer-events:none}
+#az-body{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:18px}
+.flabel{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--latte);margin-bottom:7px}
+.finput{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--ink);outline:none}
+.finput:focus{border-color:var(--latte)}
+.radrow{display:flex;gap:8px}
+.ropt{flex:1;padding:8px 4px;border:1.5px solid var(--border);border-radius:10px;font-family:'IBM Plex Mono',monospace;font-size:10px;text-align:center;background:var(--cream);color:var(--steam);cursor:pointer;transition:all .15s}
+.ropt.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
+.savebtn{background:var(--coffee);color:#fff;border-radius:12px;padding:14px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;transition:background .15s}
+.savebtn:active{background:var(--espresso)}
+.savebtn.disabled{background:var(--steam);pointer-events:none}
+
+/* ALL */
+#all-hdr{background:var(--espresso);padding:14px 18px 12px;flex-shrink:0}
+#all-title{font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:var(--cream)}
+#all-sub{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--latte);margin-top:3px}
+#all-filters{display:flex;gap:8px;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+#all-filters::-webkit-scrollbar{display:none}
+.fpill{flex-shrink:0;padding:5px 12px;border-radius:20px;font-family:'IBM Plex Mono',monospace;font-size:9px;border:1.5px solid var(--border);background:var(--cream);color:var(--steam);cursor:pointer;white-space:nowrap}
+.fpill.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
+#all-list{flex:1;overflow-y:auto;background:var(--paper)}
+
+/* LOADING / TOAST */
+#loading{position:fixed;inset:0;background:rgba(28,16,8,.6);display:none;align-items:center;justify-content:center;z-index:9999}
+.lbox{background:var(--paper);border-radius:16px;padding:28px 36px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.lcup{font-size:36px;animation:rock 1.2s ease-in-out infinite alternate}
+@keyframes rock{from{transform:rotate(-10deg)}to{transform:rotate(10deg) translateY(-6px)}}
+.ltxt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--steam);margin-top:10px}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--espresso);color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px 18px;border-radius:20px;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;max-width:90vw;text-align:center;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hdr">
+    <div class="logo">cafés <small>buenos aires</small></div>
+    <div class="hdr-actions">
+      <div class="hdr-btn" id="btn-refresh">↻</div>
+      <div class="hdr-btn" id="btn-addzone">＋</div>
+    </div>
+  </div>
+
+  <div id="screens">
+    <!-- MAP -->
+    <div class="screen active" id="s-map">
+      <div id="map-wrap"><div id="map"></div></div>
+      <div id="strip"></div>
+      <div id="cafe-panel"></div>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="screen" id="s-detail">
+      <div id="det-hdr">
+        <div id="det-back">← volver</div>
+        <div id="det-name"></div>
+        <div id="det-sub"></div>
+        <div id="det-chips"></div>
+      </div>
+      <div id="det-body">
+        <div>
+          <div class="dsec-title">mi estado</div>
+          <div class="sbtns">
+            <div class="sbtn" data-s="pendiente">pendiente</div>
+            <div class="sbtn" data-s="visitada">✓ visitada</div>
+            <div class="sbtn" data-s="favorita">★ favorita</div>
+          </div>
+        </div>
+        <div>
+          <div class="dsec-title">mi rating</div>
+          <div class="cups" id="cups">
+            <span class="cup" data-v="1">☕</span>
+            <span class="cup" data-v="2">☕</span>
+            <span class="cup" data-v="3">☕</span>
+            <span class="cup" data-v="4">☕</span>
+            <span class="cup" data-v="5">☕</span>
+          </div>
+        </div>
+        <div>
+          <div class="dsec-title">notas</div>
+          <textarea id="note" placeholder="¿Qué tal el café? ¿el ambiente?…" rows="3"></textarea>
+        </div>
+        <a class="mapslink" id="mapslink" href="#" target="_blank">↗ Abrir en Google Maps</a>
+        <button class="rmbtn" id="btn-remove">🗑 quitar de mi lista</button>
+      </div>
+    </div>
+
+    <!-- ADD ZONE -->
+    <div class="screen" id="s-addzone">
+      <div id="az-bar">
+        <div id="az-cancel">cancelar</div>
+        <div id="az-title">nueva zona</div>
+        <div style="width:50px"></div>
+      </div>
+      <div id="az-mapwrap">
+        <div id="az-map"></div>
+        <div id="crosshair"><div class="ch-ring"><div class="ch-dot"></div></div></div>
+        <div id="map-hint">arrastrá el mapa para centrar el punto</div>
+      </div>
+      <div id="az-body">
+        <div>
+          <div class="flabel">nombre de la zona</div>
+          <input class="finput" id="zname" type="text" placeholder="ej: Trabajo, Casa de mamá…" maxlength="30">
+        </div>
+        <div>
+          <div class="flabel">radio de búsqueda</div>
+          <div class="radrow" id="radrow">
+            <div class="ropt" data-r="300">300m</div>
+            <div class="ropt on" data-r="500">500m</div>
+            <div class="ropt" data-r="1000">1km</div>
+            <div class="ropt" data-r="2000">2km</div>
+          </div>
+        </div>
+        <div class="savebtn disabled" id="btn-save">Guardar zona y buscar cafés →</div>
+      </div>
+    </div>
+
+    <!-- ALL -->
+    <div class="screen" id="s-all">
+      <div id="all-hdr">
+        <div id="all-title">todas mis cafeterías</div>
+        <div id="all-sub"></div>
+      </div>
+      <div id="all-filters">
+        <div class="fpill on" data-f="all">todas</div>
+        <div class="fpill" data-f="new">✦ nuevas</div>
+        <div class="fpill" data-f="pendiente">pendientes</div>
+        <div class="fpill" data-f="visitada">visitadas</div>
+        <div class="fpill" data-f="favorita">favoritas</div>
+      </div>
+      <div id="all-list"></div>
+    </div>
+  </div>
+
+  <div id="bnav">
+    <div class="bn on" data-s="s-map"><div class="bn-icon">🗺</div><div class="bn-lbl">zonas</div></div>
+    <div class="bn" data-s="s-all"><div class="bn-icon">☕</div><div class="bn-lbl">todas</div></div>
+    <div class="bn" data-s="s-addzone"><div class="bn-icon">＋</div><div class="bn-lbl">zona</div></div>
+  </div>
+</div>
+
+<div id="loading"><div class="lbox"><div class="lcup">☕</div><div class="ltxt" id="ltxt">buscando…</div></div></div>
+<div id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SK='cafes_ba_v4';
+function load(){try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r);}catch{}return{zones:[],cafes:{}};}
+function save(){localStorage.setItem(SK,JSON.stringify(S));}
+let S=load();
+
+const uid=()=>Math.random().toString(36).substr(2,9);
+function dist(la1,lo1,la2,lo2){const R=6371000,dL=(la2-la1)*Math.PI/180,dl=(lo2-lo1)*Math.PI/180;const a=Math.sin(dL/2)**2+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dl/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+const fmt=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
+function ago(ts){if(!ts)return'';const d=Math.floor((Date.now()-ts)/86400000);if(!d)return'hoy';if(d===1)return'ayer';if(d<7)return`hace ${d} días`;if(d<30)return`hace ${Math.floor(d/7)} sem.`;return`hace ${Math.floor(d/30)} mes.`;}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function showLoad(msg){document.getElementById('ltxt').textContent=msg||'buscando…';document.getElementById('loading').style.display='flex';}
+function hideLoad(){document.getElementById('loading').style.display='none';}
+function dotColor(c){if(c.isNew)return'#2A5E3F';if(c.status==='favorita')return'#3A1F0A';if(c.status==='visitada')return'#5C3317';return'#C49A6C';}
+function cafesOfZone(zid){return Object.values(S.cafes).filter(c=>c.zoneIds&&c.zoneIds.includes(zid));}
+
+// NAV
+let curScreen='s-map';
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.bn').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  curScreen=id;
+  if(id==='s-map')setTimeout(()=>mapL&&mapL.invalidateSize(),200);
+  if(id==='s-all')renderAll();
+  if(id==='s-addzone')setTimeout(()=>{initAZMap();azMapL&&azMapL.invalidateSize();},150);
+}
+document.getElementById('bnav').addEventListener('click',e=>{const b=e.target.closest('.bn');if(b)goTo(b.dataset.s);});
+
+// MAIN MAP
+let mapL=null,activeZoneId=S.zones[0]?.id||null;
+const ML={circles:{},pins:{},dots:{}};
+
+function initMap(){
+  if(mapL||!window.L)return;
+  mapL=L.map('map',{center:[-34.6037,-58.3816],zoom:13,zoomControl:false});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(mapL);
+  L.control.zoom({position:'bottomright'}).addTo(mapL);
+  S.zones.forEach(addZoneToMap);
+  syncDots();renderStrip();renderPanel();
+}
+
+function pinIcon(zone){
+  const a=zone.id===activeZoneId;
+  return L.divIcon({className:'',iconAnchor:[0,0],html:`<div style="background:${a?'#3A1F0A':'#5C3317'};color:#EDE0C8;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:3px 8px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer">${zone.name}</div>`});
+}
+
+function addZoneToMap(zone){
+  ML.circles[zone.id]=L.circle([zone.lat,zone.lng],{radius:zone.radius,color:'#5C3317',fillColor:'#C49A6C',fillOpacity:.08,weight:1.5,dashArray:'6,4'}).addTo(mapL);
+  const pin=L.marker([zone.lat,zone.lng],{icon:pinIcon(zone)}).addTo(mapL);
+  pin.on('click',()=>{activeZoneId=zone.id;refreshZoneUI();mapL.flyTo([zone.lat,zone.lng],15,{duration:.8});});
+  ML.pins[zone.id]=pin;
+}
+
+function refreshZoneUI(){S.zones.forEach(z=>{const p=ML.pins[z.id];if(p)p.setIcon(pinIcon(z));});renderStrip();renderPanel();}
+
+function syncDots(){
+  Object.values(ML.dots).forEach(d=>mapL&&mapL.removeLayer(d));ML.dots={};
+  if(!mapL)return;
+  Object.values(S.cafes).forEach(cafe=>{
+    const icon=L.divIcon({className:'',iconAnchor:[5,5],html:`<div style="width:10px;height:10px;border-radius:50%;background:${dotColor(cafe)};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer"></div>`});
+    const d=L.marker([cafe.lat,cafe.lng],{icon}).addTo(mapL);
+    d.on('click',()=>openDetail(cafe.id));
+    ML.dots[cafe.id]=d;
+  });
+}
+
+// STRIP
+function renderStrip(){
+  const s=document.getElementById('strip');s.innerHTML='';
+  const a=document.createElement('div');a.className='ztab add';a.textContent='+ zona';a.onclick=()=>goTo('s-addzone');s.appendChild(a);
+  S.zones.forEach(zone=>{
+    const nc=cafesOfZone(zone.id).filter(c=>c.isNew).length;
+    const t=document.createElement('div');t.className='ztab'+(zone.id===activeZoneId?' on':'');
+    t.textContent=zone.name+(nc>0?` ✦${nc}`:'');
+    t.onclick=()=>{activeZoneId=zone.id;refreshZoneUI();mapL&&mapL.flyTo([zone.lat,zone.lng],15,{duration:.8});};
+    s.appendChild(t);
+  });
+}
+
+// PANEL
+function renderPanel(){
+  const panel=document.getElementById('cafe-panel');panel.innerHTML='';
+  if(!S.zones.length){panel.innerHTML=`<div class="empty"><div class="ei">☕</div><p>Agregá tu primera zona con ＋<br>y encontramos los cafés cerca.</p></div>`;return;}
+  if(!activeZoneId)activeZoneId=S.zones[0].id;
+  const zone=S.zones.find(z=>z.id===activeZoneId);
+  const cafes=cafesOfZone(activeZoneId);
+  if(!cafes.length){panel.innerHTML=`<div class="empty"><div class="ei">🔍</div><p>Sin cafeterías aún.<br>Tocá ↻ para buscar.</p></div>`;return;}
+  const byDist=arr=>[...arr].sort((a,b)=>dist(zone.lat,zone.lng,a.lat,a.lng)-dist(zone.lat,zone.lng,b.lat,b.lng));
+  addSec(panel,'✦ nuevas',byDist(cafes.filter(c=>c.isNew)),'#2A5E3F','✦ nueva',zone);
+  addSec(panel,'★ favoritas',byDist(cafes.filter(c=>!c.isNew&&c.status==='favorita')),'#3A1F0A','★',zone);
+  addSec(panel,'pendientes',byDist(cafes.filter(c=>!c.isNew&&c.status==='pendiente')),'#C49A6C','',zone);
+  addSec(panel,'visitadas',byDist(cafes.filter(c=>c.status==='visitada')),'#5C3317','✓',zone);
+}
+
+function addSec(panel,label,items,color,badge,zone){
+  if(!items.length)return;
+  const h=document.createElement('div');h.className='shdr';
+  h.innerHTML=`${label}<span class="scnt">${items.length}</span>`;panel.appendChild(h);
+  items.forEach((c,i)=>{
+    const d=dist(zone.lat,zone.lng,c.lat,c.lng);
+    const row=document.createElement('div');row.className='crow';row.style.animationDelay=i*30+'ms';
+    row.innerHTML=`<div class="cdot" style="background:${color}"></div><div class="cinfo"><div class="cname">${c.name}</div><div class="cmeta">${fmt(d)} · ${c.address||'sin dirección'}</div></div>${badge?`<div class="cbadge" style="background:${color}">${badge}</div>`:''}`;
+    row.onclick=()=>openDetail(c.id);panel.appendChild(row);
+  });
+}
+
+// DETAIL
+let curCafeId=null;
+function openDetail(id){
+  curCafeId=id;const c=S.cafes[id];if(!c)return;
+  document.getElementById('det-name').textContent=c.name;
+  const zone=S.zones.find(z=>c.zoneIds?.includes(z.id)&&z.id===activeZoneId)||S.zones.find(z=>c.zoneIds?.includes(z.id));
+  const d=zone?dist(zone.lat,zone.lng,c.lat,c.lng):null;
+  document.getElementById('det-sub').textContent=(c.address||'sin dirección')+(d?' · '+fmt(d)+(zone?' de '+zone.name:''):'');
+  document.getElementById('det-chips').innerHTML=(c.isNew?`<div class="dchip dchip-new">✦ nueva</div>`:'')+
+    (c.firstSeen?`<div class="dchip">${ago(c.firstSeen)}</div>`:'')+
+    (zone?`<div class="dchip">${zone.name}</div>`:'');
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.toggle('on',b.dataset.s===c.status));
+  renderCups(c.cups||0);
+  document.getElementById('note').value=c.note||'';
+  document.getElementById('mapslink').href=`https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}`;
+  goTo('s-detail');
+}
+function renderCups(v){document.querySelectorAll('.cup').forEach(c=>c.classList.toggle('on',+c.dataset.v<=v));}
+
+document.getElementById('cups').addEventListener('click',e=>{
+  const cup=e.target.closest('.cup');if(!cup||!curCafeId)return;
+  const v=+cup.dataset.v;const c=S.cafes[curCafeId];if(!c)return;
+  c.cups=(c.cups===v)?0:v;renderCups(c.cups);save();
+});
+document.querySelectorAll('.sbtn').forEach(btn=>btn.addEventListener('click',()=>{
+  if(!curCafeId)return;const c=S.cafes[curCafeId];const ns=btn.dataset.s;
+  c.status=(c.status===ns)?'pendiente':ns;
+  if(c.status!=='pendiente')c.isNew=false;
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.toggle('on',b.dataset.s===c.status));
+  save();syncDots();toast('Estado actualizado');
+}));
+document.getElementById('note').addEventListener('input',e=>{if(curCafeId)S.cafes[curCafeId].note=e.target.value;save();});
+document.getElementById('det-back').addEventListener('click',()=>{renderPanel();syncDots();goTo('s-map');});
+document.getElementById('btn-remove').addEventListener('click',()=>{
+  if(!curCafeId||!confirm('¿Quitar este café?'))return;
+  delete S.cafes[curCafeId];save();renderPanel();syncDots();goTo('s-map');toast('Café eliminado');
+});
+
+// ADD ZONE
+let azMapL=null,azRadius=500;
+function initAZMap(){
+  if(azMapL){azMapL.invalidateSize();return;}
+  if(!window.L)return;
+  const center=S.zones.length?[S.zones[S.zones.length-1].lat,S.zones[S.zones.length-1].lng]:[-34.6037,-58.3816];
+  azMapL=L.map('az-map',{center,zoom:15,zoomControl:false});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(azMapL);
+  L.control.zoom({position:'bottomright'}).addTo(azMapL);
+}
+document.getElementById('az-cancel').addEventListener('click',()=>goTo('s-map'));
+document.getElementById('btn-addzone').addEventListener('click',()=>goTo('s-addzone'));
+document.getElementById('radrow').addEventListener('click',e=>{
+  const o=e.target.closest('.ropt');if(!o)return;
+  document.querySelectorAll('.ropt').forEach(r=>r.classList.remove('on'));
+  o.classList.add('on');azRadius=+o.dataset.r;
+});
+const znameEl=document.getElementById('zname');
+const saveEl=document.getElementById('btn-save');
+znameEl.addEventListener('input',()=>saveEl.classList.toggle('disabled',!znameEl.value.trim()));
+saveEl.addEventListener('click',async()=>{
+  const name=znameEl.value.trim();if(!name||!azMapL)return;
+  const center=azMapL.getCenter();
+  const zone={id:uid(),name,lat:center.lat,lng:center.lng,radius:azRadius,createdAt:Date.now()};
+  S.zones.push(zone);save();
+  addZoneToMap(zone);activeZoneId=zone.id;
+  znameEl.value='';saveEl.classList.add('disabled');
+  goTo('s-map');renderStrip();
+  mapL&&mapL.flyTo([zone.lat,zone.lng],15,{duration:1});
+  await fetchZone(zone);
+  renderPanel();syncDots();renderStrip();
+});
+
+// FETCH
+async function fetchZone(zone){
+  showLoad(`buscando en ${zone.name}…`);
+  const q=`[out:json][timeout:25];(node["amenity"="cafe"](around:${zone.radius},${zone.lat},${zone.lng});way["amenity"="cafe"](around:${zone.radius},${zone.lat},${zone.lng}););out center;`;
+  try{
+    const servers=[
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.kumi.systems/api/interpreter',
+      'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+    ];
+    let data=null;
+    for(const server of servers){
+      try{
+        const r=await fetch(server,{method:'POST',body:'data='+encodeURIComponent(q)});
+        if(!r.ok)continue;
+        data=await r.json();
+        break;
+      }catch(e){continue;}
+    }
+    if(!data)throw new Error('Sin respuesta de ningún servidor');
+    const first=Object.keys(S.cafes).length===0;let newCnt=0;
+    data.elements.forEach(el=>{
+      const lat=el.lat??el.center?.lat,lng=el.lon??el.center?.lon;if(!lat||!lng)return;
+      const id='osm_'+el.id,name=el.tags?.name||el.tags?.brand||'Café sin nombre';
+      const street=el.tags?.['addr:street']||'',num=el.tags?.['addr:housenumber']||'';
+      const address=street?(street+(num?' '+num:'')):'';
+      if(!S.cafes[id]){S.cafes[id]={id,name,lat,lng,address,zoneIds:[zone.id],status:'pendiente',cups:0,note:'',firstSeen:Date.now(),isNew:!first};if(!first)newCnt++;}
+      else if(!S.cafes[id].zoneIds.includes(zone.id))S.cafes[id].zoneIds.push(zone.id);
+    });
+    save();toast(`${cafesOfZone(zone.id).length} cafeterías${newCnt?` · ${newCnt} nuevas ✦`:''}`);
+  }catch{toast('Error al conectar con OpenStreetMap');}
+  hideLoad();
+}
+document.getElementById('btn-refresh').addEventListener('click',async()=>{
+  if(!S.zones.length){toast('Primero agregá una zona');return;}
+  const zones=activeZoneId?[S.zones.find(z=>z.id===activeZoneId)].filter(Boolean):S.zones;
+  for(const z of zones)await fetchZone(z);
+  renderStrip();renderPanel();syncDots();
+});
+
+// ALL
+let allFilter='all';
+function renderAll(){
+  const all=Object.values(S.cafes);
+  document.getElementById('all-sub').textContent=`${all.length} cafeterías en total`;
+  let list=all;
+  if(allFilter==='new')list=all.filter(c=>c.isNew);
+  if(allFilter==='pendiente')list=all.filter(c=>c.status==='pendiente'&&!c.isNew);
+  if(allFilter==='visitada')list=all.filter(c=>c.status==='visitada');
+  if(allFilter==='favorita')list=all.filter(c=>c.status==='favorita');
+  list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
+  const el=document.getElementById('all-list');el.innerHTML='';
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="ei">☕</div><p>No hay cafeterías en esta categoría.</p></div>`;return;}
+  list.forEach((c,i)=>{
+    const col=dotColor(c);
+    const row=document.createElement('div');row.className='crow';row.style.animationDelay=i*20+'ms';
+    row.innerHTML=`<div class="cdot" style="background:${col}"></div><div class="cinfo"><div class="cname">${c.name}</div><div class="cmeta">${c.address||'sin dirección'}${c.cups?' · '+'☕'.repeat(c.cups):''}</div></div>${c.isNew?`<div class="cbadge" style="background:#2A5E3F">✦</div>`:c.status==='visitada'?`<div class="cbadge" style="background:#5C3317">✓</div>`:c.status==='favorita'?`<div class="cbadge" style="background:#3A1F0A">★</div>`:''}`;
+    row.onclick=()=>openDetail(c.id);el.appendChild(row);
+  });
+}
+document.getElementById('all-filters').addEventListener('click',e=>{
+  const p=e.target.closest('.fpill');if(!p)return;
+  document.querySelectorAll('.fpill').forEach(x=>x.classList.remove('on'));
+  p.classList.add('on');allFilter=p.dataset.f;renderAll();
+});
+
+// BOOT — wait for Leaflet to load
+function tryInit(){if(window.L){initMap();}else{setTimeout(tryInit,100);}}
+window.addEventListener('load',tryInit);
+</script>
+</body>
+</html>
