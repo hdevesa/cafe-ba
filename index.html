@@ -7,129 +7,167 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400;1,600&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg:#F7F2E9; --paper:#FFFCF5; --ink:#1C1008;
-  --coffee:#5C3317; --espresso:#3A1F0A; --latte:#C49A6C;
-  --cream:#EDE0C8; --steam:#A08060; --border:#D9CBAF;
-  --new:#2A5E3F;
+:root{
+  --bg:#F7F2E9;--paper:#FFFCF5;--ink:#1C1008;
+  --coffee:#5C3317;--espresso:#3A1F0A;--latte:#C49A6C;
+  --cream:#EDE0C8;--steam:#A08060;--border:#D9CBAF;
+  --new:#2A5E3F;--danger:#C0392B;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',sans-serif;background:#000}
-#app{display:flex;flex-direction:column;height:100%;width:100%;max-width:480px;margin:0 auto;background:var(--paper);position:relative;overflow:hidden;}
+#app{display:flex;flex-direction:column;height:100%;width:100%;max-width:480px;margin:0 auto;background:var(--paper);position:relative;overflow:hidden}
 
-/* HEADER */
-#hdr{background:var(--espresso);padding:14px 18px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:20;}
-.logo{font-family:'Playfair Display',serif;font-style:italic;font-size:22px;color:var(--cream)}
-.logo small{display:block;font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:9px;color:var(--latte);letter-spacing:.14em;text-transform:uppercase;margin-top:1px}
-.hdr-actions{display:flex;gap:8px}
-.hdr-btn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--cream);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+/* ── HEADER ── */
+#hdr{background:var(--espresso);padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:20}
+.logo{font-family:'Playfair Display',serif;font-style:italic;font-size:26px;color:var(--cream)}
+.logo small{display:block;font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:10px;color:var(--latte);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+.hdr-actions{display:flex;gap:10px}
+.hdr-btn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--cream);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .hdr-btn:active{background:rgba(255,255,255,.25)}
 
-/* SCREENS */
+/* ── SCREENS ── */
 #screens{flex:1;position:relative;overflow:hidden}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transform:translateX(16px);transition:opacity .22s ease,transform .22s ease;}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transform:translateX(16px);transition:opacity .22s ease,transform .22s ease}
 .screen.active{opacity:1;pointer-events:all;transform:translateX(0)}
 
-/* BOTTOM NAV */
-#bnav{display:flex;background:var(--espresso);border-top:1px solid rgba(255,255,255,.08);flex-shrink:0;z-index:20;}
-.bn{flex:1;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
-.bn:active{background:rgba(255,255,255,.05)}
-.bn-icon{font-size:18px;line-height:1}
-.bn-lbl{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.05em;text-transform:uppercase;color:var(--latte)}
+/* ── BOTTOM NAV ── */
+#bnav{display:flex;background:var(--espresso);border-top:1px solid rgba(255,255,255,.08);flex-shrink:0;z-index:20}
+.bn{flex:1;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.bn:active{background:rgba(255,255,255,.06)}
+.bn-icon{font-size:22px;line-height:1}
+.bn-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--latte)}
 .bn.on .bn-lbl{color:var(--cream)}
+.bn.on .bn-icon{filter:brightness(1.4)}
 
-/* MAP */
-#map-wrap{flex:0 0 42%;min-height:0;position:relative}
+/* ── MAP SCREEN ── */
+#map-wrap{flex:0 0 44%;min-height:0;position:relative}
 #map{width:100%;height:100%}
-
-/* STRIP */
-#strip{display:flex;gap:8px;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;scrollbar-width:none;}
+#strip{display:flex;gap:8px;padding:12px 16px;background:var(--paper);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
 #strip::-webkit-scrollbar{display:none}
-.ztab{flex-shrink:0;padding:5px 14px;border-radius:20px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;border:1.5px solid var(--border);background:var(--cream);color:var(--steam);cursor:pointer;white-space:nowrap;}
+.ztab{flex-shrink:0;padding:8px 18px;border-radius:24px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;border:1.5px solid var(--border);background:var(--cream);color:var(--steam);cursor:pointer;white-space:nowrap;transition:all .15s}
 .ztab.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
 .ztab.add{border-style:dashed;color:var(--latte)}
 
-/* LIST */
+/* ── CAFE LIST ── */
 #cafe-panel{flex:1;overflow-y:auto;background:var(--paper)}
-.shdr{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--latte);padding:12px 16px 6px;background:var(--paper);display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:2;}
-.scnt{background:var(--cream);border-radius:10px;padding:1px 6px;font-size:9px}
-.crow{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;animation:fu .3s ease both;}
+.shdr{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--latte);padding:14px 18px 7px;background:var(--paper);display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:2}
+.scnt{background:var(--cream);border-radius:10px;padding:2px 8px;font-size:10px}
+.crow{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;animation:fu .3s ease both}
 .crow:active{background:var(--cream)}
 @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.cdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.cdot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .cinfo{flex:1;min-width:0}
-.cname{font-family:'Playfair Display',serif;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmeta{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--steam);margin-top:2px}
-.cbadge{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:10px;flex-shrink:0;white-space:nowrap;color:#fff}
-.empty{text-align:center;padding:40px 24px;color:var(--steam)}
-.empty .ei{font-size:36px;margin-bottom:10px}
-.empty p{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.7}
+.cname{font-family:'Playfair Display',serif;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmeta{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--steam);margin-top:3px}
+.cbadge{font-size:10px;font-family:'IBM Plex Mono',monospace;padding:3px 9px;border-radius:10px;flex-shrink:0;white-space:nowrap;color:#fff}
+.empty{text-align:center;padding:48px 28px;color:var(--steam)}
+.empty .ei{font-size:44px;margin-bottom:14px}
+.empty p{font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.8}
 
-/* DETAIL */
-#det-hdr{background:var(--espresso);padding:14px 18px 20px;flex-shrink:0}
-#det-back{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--latte);cursor:pointer;margin-bottom:8px}
+/* ── DETAIL ── */
+#det-hdr{background:var(--espresso);padding:16px 20px 22px;flex-shrink:0}
+#det-back{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--latte);cursor:pointer;margin-bottom:10px;display:flex;align-items:center;gap:6px;padding:4px 0}
 #det-back:active{opacity:.7}
-#det-name{font-family:'Playfair Display',serif;font-style:italic;font-size:26px;color:var(--cream);line-height:1.1}
-#det-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--latte);margin-top:5px}
-#det-chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.dchip{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.12);color:var(--cream)}
+#det-name{font-family:'Playfair Display',serif;font-style:italic;font-size:28px;color:var(--cream);line-height:1.1}
+#det-sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--latte);margin-top:6px}
+#det-chips{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.dchip{font-size:10px;font-family:'IBM Plex Mono',monospace;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.12);color:var(--cream)}
 .dchip-new{background:var(--new)}
-#det-body{flex:1;overflow-y:auto;padding:20px 18px 80px;display:flex;flex-direction:column;gap:20px}
-.dsec-title{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--latte);margin-bottom:10px}
-.sbtns{display:flex;gap:8px}
-.sbtn{flex:1;padding:9px 4px;border-radius:10px;border:1.5px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:9px;text-align:center;background:var(--cream);color:var(--steam);cursor:pointer;transition:all .15s}
+#det-body{flex:1;overflow-y:auto;padding:22px 20px 90px;display:flex;flex-direction:column;gap:24px}
+.dsec-title{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--latte);margin-bottom:12px}
+.sbtns{display:flex;gap:10px}
+.sbtn{flex:1;padding:13px 4px;border-radius:12px;border:1.5px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:center;background:var(--cream);color:var(--steam);cursor:pointer;transition:all .15s}
 .sbtn:active{transform:scale(.97)}
 .sbtn.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
 .sbtn[data-s="favorita"].on{background:var(--espresso);border-color:var(--espresso)}
-.cups{display:flex;gap:8px}
-.cup{font-size:26px;cursor:pointer;opacity:.2;transition:opacity .15s;line-height:1}
+.cups{display:flex;gap:10px}
+.cup{font-size:30px;cursor:pointer;opacity:.2;transition:opacity .15s;line-height:1}
 .cup.on{opacity:1}
 .cup:active{transform:scale(1.2)}
-textarea{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--ink);resize:none;min-height:80px;outline:none}
+textarea{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--ink);resize:none;min-height:90px;outline:none}
 textarea:focus{border-color:var(--latte)}
-.mapslink{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;border-radius:12px;padding:13px;font-family:'IBM Plex Mono',monospace;font-size:11px;text-decoration:none}
+.mapslink{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;border-radius:14px;padding:16px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-decoration:none}
 .mapslink:active{opacity:.8}
-.rmbtn{background:none;border:1.5px dashed var(--border);border-radius:12px;padding:11px;width:100%;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--steam);cursor:pointer}
+.rmbtn{background:none;border:1.5px dashed var(--border);border-radius:14px;padding:14px;width:100%;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--steam);cursor:pointer}
 
-/* ADD ZONE */
-#az-bar{background:var(--espresso);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
-#az-cancel{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--latte);cursor:pointer}
-#az-title{font-family:'Playfair Display',serif;font-style:italic;font-size:17px;color:var(--cream)}
-#az-mapwrap{position:relative;height:220px;flex-shrink:0}
+/* ── ADD ZONE ── */
+#az-bar{background:var(--espresso);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#az-cancel{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--latte);cursor:pointer;padding:6px 0}
+#az-title{font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:var(--cream)}
+#az-mapwrap{position:relative;height:230px;flex-shrink:0}
 #az-map{width:100%;height:100%;background:var(--cream)}
-#crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1000;display:flex;align-items:center;justify-content:center}
+/* address search box on map */
+#addr-search-wrap{position:absolute;top:10px;left:10px;right:10px;z-index:1000}
+#addr-input{width:100%;padding:11px 14px;border-radius:12px;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:14px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.2);outline:none;color:var(--ink)}
+#addr-input::placeholder{color:var(--steam)}
+#addr-results{background:#fff;border-radius:12px;margin-top:4px;box-shadow:0 4px 16px rgba(0,0,0,.15);overflow:hidden;display:none}
+.addr-result{padding:12px 16px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--ink);border-bottom:1px solid var(--border);cursor:pointer}
+.addr-result:last-child{border-bottom:none}
+.addr-result:active{background:var(--cream)}
+#crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:999;display:flex;align-items:center;justify-content:center}
 .ch-ring{width:72px;height:72px;border-radius:50%;border:2px dashed var(--coffee);background:rgba(92,51,23,.1);display:flex;align-items:center;justify-content:center;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.7}}
-.ch-dot{width:10px;height:10px;border-radius:50%;background:var(--coffee);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#map-hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(28,16,8,.75);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:4px 12px;border-radius:12px;white-space:nowrap;z-index:1000;pointer-events:none}
-#az-body{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:18px}
-.flabel{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--latte);margin-bottom:7px}
-.finput{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--ink);outline:none}
+.ch-dot{width:12px;height:12px;border-radius:50%;background:var(--coffee);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#map-hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(28,16,8,.75);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:10px;padding:5px 14px;border-radius:12px;white-space:nowrap;z-index:1000;pointer-events:none}
+#az-body{flex:1;overflow-y:auto;padding:22px 20px;display:flex;flex-direction:column;gap:20px}
+.flabel{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--latte);margin-bottom:8px}
+.finput{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:13px 16px;font-family:'IBM Plex Sans',sans-serif;font-size:15px;color:var(--ink);outline:none}
 .finput:focus{border-color:var(--latte)}
 .radrow{display:flex;gap:8px}
-.ropt{flex:1;padding:8px 4px;border:1.5px solid var(--border);border-radius:10px;font-family:'IBM Plex Mono',monospace;font-size:10px;text-align:center;background:var(--cream);color:var(--steam);cursor:pointer;transition:all .15s}
+.ropt{flex:1;padding:12px 4px;border:1.5px solid var(--border);border-radius:12px;font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:center;background:var(--cream);color:var(--steam);cursor:pointer;transition:all .15s}
 .ropt.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
-.savebtn{background:var(--coffee);color:#fff;border-radius:12px;padding:14px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;transition:background .15s}
+.savebtn{background:var(--coffee);color:#fff;border-radius:14px;padding:16px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:13px;cursor:pointer;transition:background .15s}
 .savebtn:active{background:var(--espresso)}
 .savebtn.disabled{background:var(--steam);pointer-events:none}
 
-/* ALL */
-#all-hdr{background:var(--espresso);padding:14px 18px 12px;flex-shrink:0}
-#all-title{font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:var(--cream)}
-#all-sub{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--latte);margin-top:3px}
-#all-filters{display:flex;gap:8px;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+/* ── ZONES SCREEN ── */
+#zones-hdr{background:var(--espresso);padding:16px 20px 14px;flex-shrink:0}
+#zones-title{font-family:'Playfair Display',serif;font-style:italic;font-size:24px;color:var(--cream)}
+#zones-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--latte);margin-top:4px}
+#zones-list{flex:1;overflow-y:auto;padding:8px 0}
+.zone-row{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);animation:fu .3s ease both}
+.zone-icon{width:44px;height:44px;border-radius:50%;background:var(--cream);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.zone-info{flex:1;min-width:0}
+.zone-name{font-family:'Playfair Display',serif;font-size:17px}
+.zone-meta{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--steam);margin-top:3px}
+.zone-del{width:44px;height:44px;border-radius:50%;background:none;border:1.5px solid var(--border);color:var(--danger);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s}
+.zone-del:active{background:#fdf0ee;border-color:var(--danger)}
+#zones-add-btn{margin:16px 20px;background:var(--coffee);color:#fff;border-radius:14px;padding:16px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+#zones-add-btn:active{background:var(--espresso)}
+
+/* ── ALL ── */
+#all-hdr{background:var(--espresso);padding:16px 20px 14px;flex-shrink:0}
+#all-title{font-family:'Playfair Display',serif;font-style:italic;font-size:24px;color:var(--cream)}
+#all-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--latte);margin-top:4px}
+#all-filters{display:flex;gap:8px;padding:12px 16px;background:var(--paper);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
 #all-filters::-webkit-scrollbar{display:none}
-.fpill{flex-shrink:0;padding:5px 12px;border-radius:20px;font-family:'IBM Plex Mono',monospace;font-size:9px;border:1.5px solid var(--border);background:var(--cream);color:var(--steam);cursor:pointer;white-space:nowrap}
+.fpill{flex-shrink:0;padding:8px 16px;border-radius:24px;font-family:'IBM Plex Mono',monospace;font-size:10px;border:1.5px solid var(--border);background:var(--cream);color:var(--steam);cursor:pointer;white-space:nowrap;transition:all .15s}
 .fpill.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
 #all-list{flex:1;overflow-y:auto;background:var(--paper)}
 
-/* LOADING / TOAST */
+/* ── MODAL ── */
+#modal-overlay{position:fixed;inset:0;background:rgba(28,16,8,.55);z-index:8000;display:none;align-items:flex-end;justify-content:center;padding-bottom:0}
+#modal-overlay.show{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#modal{background:var(--paper);border-radius:24px 24px 0 0;padding:28px 24px 40px;width:100%;max-width:480px;animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+#modal-icon{font-size:40px;text-align:center;margin-bottom:14px}
+#modal-title{font-family:'Playfair Display',serif;font-size:22px;text-align:center;color:var(--ink);margin-bottom:8px}
+#modal-body{font-family:'IBM Plex Sans',sans-serif;font-size:14px;text-align:center;color:var(--steam);line-height:1.6;margin-bottom:24px}
+.modal-btns{display:flex;gap:12px}
+.modal-btn{flex:1;padding:16px;border-radius:14px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-align:center;cursor:pointer;border:none;transition:all .15s}
+.modal-btn-cancel{background:var(--cream);color:var(--steam)}
+.modal-btn-cancel:active{background:var(--border)}
+.modal-btn-danger{background:var(--danger);color:#fff}
+.modal-btn-danger:active{opacity:.85}
+
+/* ── LOADING / TOAST ── */
 #loading{position:fixed;inset:0;background:rgba(28,16,8,.6);display:none;align-items:center;justify-content:center;z-index:9999}
-.lbox{background:var(--paper);border-radius:16px;padding:28px 36px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.3)}
-.lcup{font-size:36px;animation:rock 1.2s ease-in-out infinite alternate}
+.lbox{background:var(--paper);border-radius:20px;padding:32px 40px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.lcup{font-size:40px;animation:rock 1.2s ease-in-out infinite alternate}
 @keyframes rock{from{transform:rotate(-10deg)}to{transform:rotate(10deg) translateY(-6px)}}
-.ltxt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--steam);margin-top:10px}
-#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--espresso);color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px 18px;border-radius:20px;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;max-width:90vw;text-align:center;white-space:nowrap}
+.ltxt{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--steam);margin-top:12px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--espresso);color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:12px;padding:10px 20px;border-radius:24px;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;max-width:88vw;text-align:center;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
@@ -144,6 +182,7 @@ textarea:focus{border-color:var(--latte)}
   </div>
 
   <div id="screens">
+
     <!-- MAP -->
     <div class="screen active" id="s-map">
       <div id="map-wrap"><div id="map"></div></div>
@@ -190,14 +229,18 @@ textarea:focus{border-color:var(--latte)}
     <!-- ADD ZONE -->
     <div class="screen" id="s-addzone">
       <div id="az-bar">
-        <div id="az-cancel">cancelar</div>
+        <div id="az-cancel">← cancelar</div>
         <div id="az-title">nueva zona</div>
-        <div style="width:50px"></div>
+        <div style="width:70px"></div>
       </div>
       <div id="az-mapwrap">
         <div id="az-map"></div>
+        <div id="addr-search-wrap">
+          <input id="addr-input" type="text" placeholder="🔍  Buscar dirección o lugar…" autocomplete="off">
+          <div id="addr-results"></div>
+        </div>
         <div id="crosshair"><div class="ch-ring"><div class="ch-dot"></div></div></div>
-        <div id="map-hint">arrastrá el mapa para centrar el punto</div>
+        <div id="map-hint">arrastrá el mapa para afinar el punto</div>
       </div>
       <div id="az-body">
         <div>
@@ -217,6 +260,18 @@ textarea:focus{border-color:var(--latte)}
       </div>
     </div>
 
+    <!-- ZONES MANAGEMENT -->
+    <div class="screen" id="s-zones">
+      <div id="zones-hdr">
+        <div id="zones-title">mis zonas</div>
+        <div id="zones-sub"></div>
+      </div>
+      <div style="flex:1;overflow-y:auto">
+        <div id="zones-list"></div>
+        <div id="zones-add-btn">＋ agregar nueva zona</div>
+      </div>
+    </div>
+
     <!-- ALL -->
     <div class="screen" id="s-all">
       <div id="all-hdr">
@@ -232,12 +287,26 @@ textarea:focus{border-color:var(--latte)}
       </div>
       <div id="all-list"></div>
     </div>
-  </div>
+
+  </div><!-- /screens -->
 
   <div id="bnav">
-    <div class="bn on" data-s="s-map"><div class="bn-icon">🗺</div><div class="bn-lbl">zonas</div></div>
+    <div class="bn on" data-s="s-map"><div class="bn-icon">🗺</div><div class="bn-lbl">mapa</div></div>
+    <div class="bn" data-s="s-zones"><div class="bn-icon">📍</div><div class="bn-lbl">zonas</div></div>
     <div class="bn" data-s="s-all"><div class="bn-icon">☕</div><div class="bn-lbl">todas</div></div>
-    <div class="bn" data-s="s-addzone"><div class="bn-icon">＋</div><div class="bn-lbl">zona</div></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div id="modal">
+    <div id="modal-icon">🗑</div>
+    <div id="modal-title">Eliminar zona</div>
+    <div id="modal-body"></div>
+    <div class="modal-btns">
+      <div class="modal-btn modal-btn-cancel" id="modal-cancel">Cancelar</div>
+      <div class="modal-btn modal-btn-danger" id="modal-confirm">Eliminar</div>
+    </div>
   </div>
 </div>
 
@@ -246,7 +315,8 @@ textarea:focus{border-color:var(--latte)}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const SK='cafes_ba_v4';
+// ── STATE ──────────────────────────────────────────────────────────────────
+const SK='cafes_ba_v5';
 function load(){try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r);}catch{}return{zones:[],cafes:{}};}
 function save(){localStorage.setItem(SK,JSON.stringify(S));}
 let S=load();
@@ -261,7 +331,31 @@ function hideLoad(){document.getElementById('loading').style.display='none';}
 function dotColor(c){if(c.isNew)return'#2A5E3F';if(c.status==='favorita')return'#3A1F0A';if(c.status==='visitada')return'#5C3317';return'#C49A6C';}
 function cafesOfZone(zid){return Object.values(S.cafes).filter(c=>c.zoneIds&&c.zoneIds.includes(zid));}
 
-// NAV
+// ── MODAL ──────────────────────────────────────────────────────────────────
+let modalCb=null;
+function showModal(title,body,icon='🗑'){
+  document.getElementById('modal-icon').textContent=icon;
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;
+  document.getElementById('modal-overlay').classList.add('show');
+  return new Promise(res=>{modalCb=res;});
+}
+document.getElementById('modal-cancel').addEventListener('click',()=>{
+  document.getElementById('modal-overlay').classList.remove('show');
+  if(modalCb)modalCb(false);modalCb=null;
+});
+document.getElementById('modal-confirm').addEventListener('click',()=>{
+  document.getElementById('modal-overlay').classList.remove('show');
+  if(modalCb)modalCb(true);modalCb=null;
+});
+document.getElementById('modal-overlay').addEventListener('click',e=>{
+  if(e.target===document.getElementById('modal-overlay')){
+    document.getElementById('modal-overlay').classList.remove('show');
+    if(modalCb)modalCb(false);modalCb=null;
+  }
+});
+
+// ── NAV ──────────────────────────────────────────────────────────────────
 let curScreen='s-map';
 function goTo(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -270,11 +364,12 @@ function goTo(id){
   curScreen=id;
   if(id==='s-map')setTimeout(()=>mapL&&mapL.invalidateSize(),200);
   if(id==='s-all')renderAll();
+  if(id==='s-zones')renderZonesScreen();
   if(id==='s-addzone')setTimeout(()=>{initAZMap();azMapL&&azMapL.invalidateSize();},150);
 }
 document.getElementById('bnav').addEventListener('click',e=>{const b=e.target.closest('.bn');if(b)goTo(b.dataset.s);});
 
-// MAIN MAP
+// ── MAIN MAP ──────────────────────────────────────────────────────────────
 let mapL=null,activeZoneId=S.zones[0]?.id||null;
 const ML={circles:{},pins:{},dots:{}};
 
@@ -289,33 +384,42 @@ function initMap(){
 
 function pinIcon(zone){
   const a=zone.id===activeZoneId;
-  return L.divIcon({className:'',iconAnchor:[0,0],html:`<div style="background:${a?'#3A1F0A':'#5C3317'};color:#EDE0C8;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:3px 8px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer">${zone.name}</div>`});
+  return L.divIcon({className:'',iconAnchor:[0,0],html:`<div style="background:${a?'#3A1F0A':'#5C3317'};color:#EDE0C8;font-family:'IBM Plex Mono',monospace;font-size:10px;padding:4px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer">${zone.name}</div>`});
 }
 
 function addZoneToMap(zone){
+  if(ML.circles[zone.id])return;
   ML.circles[zone.id]=L.circle([zone.lat,zone.lng],{radius:zone.radius,color:'#5C3317',fillColor:'#C49A6C',fillOpacity:.08,weight:1.5,dashArray:'6,4'}).addTo(mapL);
   const pin=L.marker([zone.lat,zone.lng],{icon:pinIcon(zone)}).addTo(mapL);
   pin.on('click',()=>{activeZoneId=zone.id;refreshZoneUI();mapL.flyTo([zone.lat,zone.lng],15,{duration:.8});});
   ML.pins[zone.id]=pin;
 }
 
-function refreshZoneUI(){S.zones.forEach(z=>{const p=ML.pins[z.id];if(p)p.setIcon(pinIcon(z));});renderStrip();renderPanel();}
+function removeZoneFromMap(zoneId){
+  if(ML.circles[zoneId]){mapL.removeLayer(ML.circles[zoneId]);delete ML.circles[zoneId];}
+  if(ML.pins[zoneId]){mapL.removeLayer(ML.pins[zoneId]);delete ML.pins[zoneId];}
+}
+
+function refreshZoneUI(){
+  S.zones.forEach(z=>{const p=ML.pins[z.id];if(p)p.setIcon(pinIcon(z));});
+  renderStrip();renderPanel();
+}
 
 function syncDots(){
   Object.values(ML.dots).forEach(d=>mapL&&mapL.removeLayer(d));ML.dots={};
   if(!mapL)return;
   Object.values(S.cafes).forEach(cafe=>{
-    const icon=L.divIcon({className:'',iconAnchor:[5,5],html:`<div style="width:10px;height:10px;border-radius:50%;background:${dotColor(cafe)};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer"></div>`});
+    const icon=L.divIcon({className:'',iconAnchor:[5,5],html:`<div style="width:12px;height:12px;border-radius:50%;background:${dotColor(cafe)};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer"></div>`});
     const d=L.marker([cafe.lat,cafe.lng],{icon}).addTo(mapL);
     d.on('click',()=>openDetail(cafe.id));
     ML.dots[cafe.id]=d;
   });
 }
 
-// STRIP
+// ── STRIP ──────────────────────────────────────────────────────────────────
 function renderStrip(){
   const s=document.getElementById('strip');s.innerHTML='';
-  const a=document.createElement('div');a.className='ztab add';a.textContent='+ zona';a.onclick=()=>goTo('s-addzone');s.appendChild(a);
+  const a=document.createElement('div');a.className='ztab add';a.textContent='＋ zona';a.onclick=()=>goTo('s-addzone');s.appendChild(a);
   S.zones.forEach(zone=>{
     const nc=cafesOfZone(zone.id).filter(c=>c.isNew).length;
     const t=document.createElement('div');t.className='ztab'+(zone.id===activeZoneId?' on':'');
@@ -325,7 +429,7 @@ function renderStrip(){
   });
 }
 
-// PANEL
+// ── PANEL ──────────────────────────────────────────────────────────────────
 function renderPanel(){
   const panel=document.getElementById('cafe-panel');panel.innerHTML='';
   if(!S.zones.length){panel.innerHTML=`<div class="empty"><div class="ei">☕</div><p>Agregá tu primera zona con ＋<br>y encontramos los cafés cerca.</p></div>`;return;}
@@ -352,7 +456,59 @@ function addSec(panel,label,items,color,badge,zone){
   });
 }
 
-// DETAIL
+// ── ZONES SCREEN ──────────────────────────────────────────────────────────
+function renderZonesScreen(){
+  const list=document.getElementById('zones-list');list.innerHTML='';
+  document.getElementById('zones-sub').textContent=`${S.zones.length} zona${S.zones.length!==1?'s':''} guardada${S.zones.length!==1?'s':''}`;
+  if(!S.zones.length){
+    list.innerHTML=`<div class="empty"><div class="ei">📍</div><p>Todavía no agregaste zonas.<br>Tocá el botón de abajo para empezar.</p></div>`;
+    return;
+  }
+  S.zones.forEach((zone,i)=>{
+    const cafes=cafesOfZone(zone.id);
+    const row=document.createElement('div');row.className='zone-row';row.style.animationDelay=i*40+'ms';
+    row.innerHTML=`
+      <div class="zone-icon">📍</div>
+      <div class="zone-info">
+        <div class="zone-name">${zone.name}</div>
+        <div class="zone-meta">${zone.radius>=1000?(zone.radius/1000).toFixed(1)+'km':zone.radius+'m'} de radio · ${cafes.length} cafeterías</div>
+      </div>
+      <div class="zone-del" data-zid="${zone.id}">🗑</div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+document.getElementById('zones-list').addEventListener('click',async e=>{
+  const btn=e.target.closest('.zone-del');if(!btn)return;
+  const zid=btn.dataset.zid;
+  const zone=S.zones.find(z=>z.id===zid);if(!zone)return;
+  const cafeCnt=cafesOfZone(zid).length;
+  const ok=await showModal(
+    `Eliminar "${zone.name}"`,
+    `Se eliminará esta zona y sus ${cafeCnt} cafeterías asociadas.\nCafés compartidos con otras zonas se conservarán.`,
+    '📍'
+  );
+  if(!ok)return;
+  // remove zone
+  S.zones=S.zones.filter(z=>z.id!==zid);
+  // remove cafes that only belong to this zone
+  Object.keys(S.cafes).forEach(id=>{
+    const c=S.cafes[id];
+    c.zoneIds=(c.zoneIds||[]).filter(z=>z!==zid);
+    if(!c.zoneIds.length)delete S.cafes[id];
+  });
+  save();
+  removeZoneFromMap(zid);
+  if(activeZoneId===zid)activeZoneId=S.zones[0]?.id||null;
+  renderStrip();renderPanel();syncDots();
+  renderZonesScreen();
+  toast(`Zona "${zone.name}" eliminada`);
+});
+
+document.getElementById('zones-add-btn').addEventListener('click',()=>goTo('s-addzone'));
+
+// ── DETAIL ──────────────────────────────────────────────────────────────────
 let curCafeId=null;
 function openDetail(id){
   curCafeId=id;const c=S.cafes[id];if(!c)return;
@@ -370,7 +526,6 @@ function openDetail(id){
   goTo('s-detail');
 }
 function renderCups(v){document.querySelectorAll('.cup').forEach(c=>c.classList.toggle('on',+c.dataset.v<=v));}
-
 document.getElementById('cups').addEventListener('click',e=>{
   const cup=e.target.closest('.cup');if(!cup||!curCafeId)return;
   const v=+cup.dataset.v;const c=S.cafes[curCafeId];if(!c)return;
@@ -385,13 +540,16 @@ document.querySelectorAll('.sbtn').forEach(btn=>btn.addEventListener('click',()=
 }));
 document.getElementById('note').addEventListener('input',e=>{if(curCafeId)S.cafes[curCafeId].note=e.target.value;save();});
 document.getElementById('det-back').addEventListener('click',()=>{renderPanel();syncDots();goTo('s-map');});
-document.getElementById('btn-remove').addEventListener('click',()=>{
-  if(!curCafeId||!confirm('¿Quitar este café?'))return;
+document.getElementById('btn-remove').addEventListener('click',async()=>{
+  if(!curCafeId)return;
+  const ok=await showModal('Quitar cafetería','¿Querés quitarla de tu lista? Podés volver a encontrarla actualizando la zona.','☕');
+  if(!ok)return;
   delete S.cafes[curCafeId];save();renderPanel();syncDots();goTo('s-map');toast('Café eliminado');
 });
 
-// ADD ZONE
+// ── ADD ZONE MAP + ADDRESS SEARCH ─────────────────────────────────────────
 let azMapL=null,azRadius=500;
+
 function initAZMap(){
   if(azMapL){azMapL.invalidateSize();return;}
   if(!window.L)return;
@@ -400,49 +558,81 @@ function initAZMap(){
   L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(azMapL);
   L.control.zoom({position:'bottomright'}).addTo(azMapL);
 }
-document.getElementById('az-cancel').addEventListener('click',()=>goTo('s-map'));
+
+// Address search (Nominatim)
+let searchTimer=null;
+const addrInput=document.getElementById('addr-input');
+const addrResults=document.getElementById('addr-results');
+
+addrInput.addEventListener('input',()=>{
+  clearTimeout(searchTimer);
+  const q=addrInput.value.trim();
+  if(q.length<3){addrResults.style.display='none';return;}
+  searchTimer=setTimeout(()=>searchAddress(q),500);
+});
+
+async function searchAddress(q){
+  try{
+    const url=`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q+', Buenos Aires')}&limit=4&addressdetails=1`;
+    const r=await fetch(url,{headers:{'Accept-Language':'es'}});
+    const data=await r.json();
+    addrResults.innerHTML='';
+    if(!data.length){addrResults.style.display='none';return;}
+    data.forEach(item=>{
+      const div=document.createElement('div');div.className='addr-result';
+      // show short label
+      const label=item.display_name.split(',').slice(0,3).join(', ');
+      div.textContent=label;
+      div.onclick=()=>{
+        azMapL&&azMapL.flyTo([+item.lat,+item.lon],16,{duration:.8});
+        addrInput.value=label;
+        addrResults.style.display='none';
+      };
+      addrResults.appendChild(div);
+    });
+    addrResults.style.display='block';
+  }catch{addrResults.style.display='none';}
+}
+
+// hide results on map tap
+document.getElementById('az-map').addEventListener('click',()=>{addrResults.style.display='none';});
+
+document.getElementById('az-cancel').addEventListener('click',()=>{addrResults.style.display='none';goTo('s-map');});
 document.getElementById('btn-addzone').addEventListener('click',()=>goTo('s-addzone'));
 document.getElementById('radrow').addEventListener('click',e=>{
   const o=e.target.closest('.ropt');if(!o)return;
   document.querySelectorAll('.ropt').forEach(r=>r.classList.remove('on'));
   o.classList.add('on');azRadius=+o.dataset.r;
 });
+
 const znameEl=document.getElementById('zname');
 const saveEl=document.getElementById('btn-save');
 znameEl.addEventListener('input',()=>saveEl.classList.toggle('disabled',!znameEl.value.trim()));
+
 saveEl.addEventListener('click',async()=>{
   const name=znameEl.value.trim();if(!name||!azMapL)return;
   const center=azMapL.getCenter();
   const zone={id:uid(),name,lat:center.lat,lng:center.lng,radius:azRadius,createdAt:Date.now()};
   S.zones.push(zone);save();
   addZoneToMap(zone);activeZoneId=zone.id;
-  znameEl.value='';saveEl.classList.add('disabled');
+  znameEl.value='';addrInput.value='';saveEl.classList.add('disabled');
   goTo('s-map');renderStrip();
   mapL&&mapL.flyTo([zone.lat,zone.lng],15,{duration:1});
   await fetchZone(zone);
   renderPanel();syncDots();renderStrip();
 });
 
-// FETCH
+// ── FETCH ─────────────────────────────────────────────────────────────────
 async function fetchZone(zone){
   showLoad(`buscando en ${zone.name}…`);
   const q=`[out:json][timeout:25];(node["amenity"="cafe"](around:${zone.radius},${zone.lat},${zone.lng});way["amenity"="cafe"](around:${zone.radius},${zone.lat},${zone.lng}););out center;`;
   try{
-    const servers=[
-      'https://overpass-api.de/api/interpreter',
-      'https://overpass.kumi.systems/api/interpreter',
-      'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
-    ];
+    const servers=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
     let data=null;
     for(const server of servers){
-      try{
-        const r=await fetch(server,{method:'POST',body:'data='+encodeURIComponent(q)});
-        if(!r.ok)continue;
-        data=await r.json();
-        break;
-      }catch(e){continue;}
+      try{const r=await fetch(server,{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)continue;data=await r.json();break;}catch{}
     }
-    if(!data)throw new Error('Sin respuesta de ningún servidor');
+    if(!data)throw new Error('sin respuesta');
     const first=Object.keys(S.cafes).length===0;let newCnt=0;
     data.elements.forEach(el=>{
       const lat=el.lat??el.center?.lat,lng=el.lon??el.center?.lon;if(!lat||!lng)return;
@@ -456,6 +646,7 @@ async function fetchZone(zone){
   }catch{toast('Error al conectar con OpenStreetMap');}
   hideLoad();
 }
+
 document.getElementById('btn-refresh').addEventListener('click',async()=>{
   if(!S.zones.length){toast('Primero agregá una zona');return;}
   const zones=activeZoneId?[S.zones.find(z=>z.id===activeZoneId)].filter(Boolean):S.zones;
@@ -463,7 +654,7 @@ document.getElementById('btn-refresh').addEventListener('click',async()=>{
   renderStrip();renderPanel();syncDots();
 });
 
-// ALL
+// ── ALL ────────────────────────────────────────────────────────────────────
 let allFilter='all';
 function renderAll(){
   const all=Object.values(S.cafes);
@@ -489,7 +680,7 @@ document.getElementById('all-filters').addEventListener('click',e=>{
   p.classList.add('on');allFilter=p.dataset.f;renderAll();
 });
 
-// BOOT — wait for Leaflet to load
+// ── BOOT ──────────────────────────────────────────────────────────────────
 function tryInit(){if(window.L){initMap();}else{setTimeout(tryInit,100);}}
 window.addEventListener('load',tryInit);
 </script>
